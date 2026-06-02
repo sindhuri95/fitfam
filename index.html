@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FitFam — Family Fitness Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream:   #F5F0E8;
+  --cream2:  #EDE8DE;
+  --cream3:  #E2DBCE;
+  --teal:    #1A4A4A;
+  --teal2:   #255A5A;
+  --teal3:   #2E6E6E;
+  --teal-lt: #3D8C8C;
+  --accent:  #C5603A;
+  --text:    #1A1A18;
+  --muted:   #6B6355;
+  --subtle:  #9B9285;
+  --border:  rgba(26,26,24,0.1);
+  --border2: rgba(26,26,24,0.16);
+  --r: 10px; --r-lg: 16px;
+}
+html { font-size: 16px; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+.shell { display: grid; grid-template-columns: 268px 1fr; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--teal); padding: 2rem 1.5rem;
+  display: flex; flex-direction: column; gap: 2rem;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 38px; height: 38px; background: var(--accent); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fraunces', serif; font-size: 20px; color: #fff; font-weight: 500;
+}
+.brand-text { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; color: #fff; letter-spacing: -0.02em; }
+.brand-sub { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; text-transform: uppercase; }
+
+.members-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+.member-list { display: flex; flex-direction: column; gap: 4px; }
+.m-btn {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: var(--r); border: none; background: transparent;
+  cursor: pointer; text-align: left; width: 100%;
+  transition: background 0.15s; color: rgba(255,255,255,0.65);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+}
+.m-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.m-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
+.m-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.m-info { flex: 1; }
+.m-name { font-size: 13px; font-weight: 500; }
+.m-sub { font-size: 11px; opacity: 0.5; margin-top: 1px; }
+.m-count { font-size: 11px; background: rgba(255,255,255,0.1); border-radius: 99px; padding: 2px 8px; color: rgba(255,255,255,0.5); }
+.m-btn.active .m-count { background: rgba(255,255,255,0.18); color: #fff; }
+
+.sidebar-stats { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.25rem; }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-box { background: rgba(255,255,255,0.06); border-radius: var(--r); padding: 10px 12px; }
+.stat-box .sv { font-family: 'Fraunces', serif; font-size: 22px; color: #fff; font-weight: 300; line-height: 1; }
+.stat-box .sl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+/* MAIN */
+.main { padding: 2.5rem 2rem 4rem; max-width: 760px; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
+.page-header h1 em { font-style: italic; color: var(--accent); }
+.page-header p { font-size: 14px; color: var(--muted); margin-top: 5px; }
+
+/* FORM CARD */
+.form-card { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 2rem; }
+.form-header { background: var(--teal); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+.form-header h2 { font-family: 'Fraunces', serif; font-size: 15px; font-weight: 500; color: #fff; letter-spacing: -0.01em; }
+.form-header span { font-size: 12px; color: rgba(255,255,255,0.45); }
+.form-body { padding: 1.5rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.5rem; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
+
+select, input[type="date"], input[type="number"], textarea {
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+  background: var(--cream); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 10px 13px; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none; appearance: none;
+}
+select:focus, input:focus, textarea:focus {
+  border-color: var(--teal-lt); box-shadow: 0 0 0 3px rgba(61,140,140,0.12); background: #fff;
+}
+select option { background: #fff; }
+
+.metrics-heading {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--subtle); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.metrics-heading::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+
+.tile {
+  background: var(--cream); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 14px; transition: border-color 0.15s; position: relative; overflow: hidden;
+}
+.tile:focus-within { border-color: var(--teal-lt); background: #fff; }
+.tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; opacity: 0; transition: opacity 0.15s; }
+.tile:focus-within::before { opacity: 1; }
+.tile.t-weight::before { background: var(--teal3); }
+.tile.t-steps::before  { background: #4A8FA8; }
+.tile.t-cal::before    { background: var(--accent); }
+.tile.t-burned::before { background: #C5913A; }
+.tile-top { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+.tile-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tile-label { font-size: 11px; font-weight: 500; color: var(--muted); }
+.tile input { background: transparent; border: none; font-size: 22px; font-weight: 500; color: var(--text); padding: 0; width: 100%; letter-spacing: -0.02em; font-family: 'Fraunces', serif; box-shadow: none; outline: none; }
+.tile input::placeholder { color: var(--cream3); }
+.tile-unit { font-size: 11px; color: var(--subtle); margin-top: 3px; }
+
+textarea { width: 100%; min-height: 68px; resize: vertical; margin-bottom: 1.25rem; font-size: 13px; }
+textarea::placeholder { color: var(--subtle); }
+
+.btn-row { display: flex; gap: 10px; }
+.btn-log {
+  flex: 1; height: 44px; background: var(--teal); color: #fff;
+  border: none; border-radius: var(--r); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-log:hover { background: var(--teal2); }
+.btn-log:active { transform: scale(0.98); }
+.btn-log svg { width: 16px; height: 16px; }
+.btn-reset {
+  height: 44px; padding: 0 20px; background: transparent;
+  border: 1px solid var(--border2); border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--muted); cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-reset:hover { background: var(--cream2); color: var(--text); }
+
+/* GRAPHS */
+.graphs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 2rem; }
+.graph-card {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.graph-header {
+  padding: 14px 18px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.graph-title { font-family: 'Fraunces', serif; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
+.graph-sub { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+.graph-badge {
+  font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 99px;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.graph-body { padding: 14px 14px 12px; position: relative; height: 180px; }
+.graph-empty { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 12px; color: var(--subtle); font-style: italic; }
+
+/* MEMBER FILTER for graphs */
+.graph-filter { display: flex; gap: 5px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--cream); }
+.gf-btn {
+  height: 24px; padding: 0 10px; border-radius: 99px;
+  border: 1px solid var(--border2); background: transparent;
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all 0.12s;
+  display: flex; align-items: center; gap: 5px;
+}
+.gf-btn:hover { color: var(--teal); border-color: var(--teal-lt); }
+.gf-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.gf-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* LOG */
+.log-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.log-section-head h2 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+.log-count { font-size: 12px; color: var(--subtle); background: var(--cream2); border: 1px solid var(--border); padding: 3px 12px; border-radius: 99px; }
+
+.pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.pill {
+  height: 30px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--border2);
+  background: transparent; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+}
+.pill:hover { border-color: var(--teal-lt); color: var(--teal); }
+.pill.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.entry {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 1rem 1.25rem; margin-bottom: 8px;
+  display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: start;
+  animation: fadeIn 0.2s ease; transition: border-color 0.15s;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.entry:hover { border-color: var(--border2); }
+.entry-av { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 15px; font-weight: 500; flex-shrink: 0; }
+.entry-name { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+.entry-date { font-size: 12px; color: var(--subtle); margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 4px 10px; border-radius: 7px; background: var(--cream); border: 1px solid var(--border); color: var(--muted); font-weight: 500; }
+.chip svg { width: 11px; height: 11px; flex-shrink: 0; opacity: 0.6; }
+.entry-note { font-size: 12px; color: var(--subtle); margin-top: 8px; font-style: italic; line-height: 1.5; }
+.del-btn { background: none; border: none; cursor: pointer; color: var(--cream3); border-radius: 7px; padding: 6px; transition: color 0.15s, background 0.15s; }
+.del-btn:hover { color: var(--accent); background: #FEF0EA; }
+
+.empty { text-align: center; padding: 3rem 1rem; background: #fff; border: 1px dashed var(--border2); border-radius: var(--r-lg); color: var(--subtle); }
+.empty svg { width: 30px; height: 30px; opacity: 0.25; display: block; margin: 0 auto 10px; }
+.empty p { font-size: 13px; }
+
+.toast {
+  position: fixed; bottom: 28px; right: 28px; background: var(--teal); color: #fff;
+  padding: 12px 20px; border-radius: var(--r); font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(12px);
+  transition: opacity 0.25s, transform 0.25s; pointer-events: none; z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast svg { width: 15px; height: 15px; }
+
+.section-sep { height: 1px; background: var(--border); margin: 0 0 2rem; }
+
+@media (max-width: 720px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { height: auto; position: static; }
+  .graphs-row { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">F</div>
+    <div>
+      <div class="brand-text">FitFam</div>
+      <div class="brand-sub">Daily Tracker</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="members-label">Members</div>
+    <div class="member-list">
+      <button class="m-btn active" data-member="Sarada" onclick="selectMember('Sarada',this)">
+        <div class="m-dot" style="background:#E8F0EB;color:#2A6040;">Sa</div>
+        <div class="m-info"><div class="m-name">Sarada</div><div class="m-sub" id="st-Sarada">0 entries</div></div>
+        <span class="m-count" id="mc-Sarada">0</span>
+      </button>
+      <button class="m-btn" data-member="Suri" onclick="selectMember('Suri',this)">
+        <div class="m-dot" style="background:#E8EDF5;color:#2A4060;">Su</div>
+        <div class="m-info"><div class="m-name">Suri</div><div class="m-sub" id="st-Suri">0 entries</div></div>
+        <span class="m-count" id="mc-Suri">0</span>
+      </button>
+      <button class="m-btn" data-member="Bulli" onclick="selectMember('Bulli',this)">
+        <div class="m-dot" style="background:#F0EBF5;color:#50286A;">Bu</div>
+        <div class="m-info"><div class="m-name">Bulli</div><div class="m-sub" id="st-Bulli">0 entries</div></div>
+        <span class="m-count" id="mc-Bulli">0</span>
+      </button>
+      <button class="m-btn" data-member="Ammads" onclick="selectMember('Ammads',this)">
+        <div class="m-dot" style="background:#F5ECE8;color:#6A3020;">Ad</div>
+        <div class="m-info"><div class="m-name">Ammads</div><div class="m-sub" id="st-Ammads">0 entries</div></div>
+        <span class="m-count" id="mc-Ammads">0</span>
+      </button>
+      <button class="m-btn" data-member="Anil" onclick="selectMember('Anil',this)">
+        <div class="m-dot" style="background:#E6F2EE;color:#1A5A4A;">An</div>
+        <div class="m-info"><div class="m-name">Anil</div><div class="m-sub" id="st-Anil">0 entries</div></div>
+        <span class="m-count" id="mc-Anil">0</span>
+      </button>
+      <button class="m-btn" data-member="Ammaji" onclick="selectMember('Ammaji',this)">
+        <div class="m-dot" style="background:#FDF5E0;color:#7A5010;">Aj</div>
+        <div class="m-info"><div class="m-name">Ammaji</div><div class="m-sub" id="st-Ammaji">0 entries</div></div>
+        <span class="m-count" id="mc-Ammaji">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar-stats">
+    <div class="members-label" style="margin-bottom:10px">Today</div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv" id="stat-logged">0</div><div class="sl">Logged</div></div>
+      <div class="stat-box"><div class="sv" id="stat-total">0</div><div class="sl">Total</div></div>
+      <div class="stat-box"><div class="sv" id="stat-steps">—</div><div class="sl">Avg steps</div></div>
+      <div class="stat-box"><div class="sv" id="stat-cal">—</div><div class="sl">Avg kcal</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="page-header">
+    <h1>Log your <em>day,</em><br>track the family.</h1>
+    <p>Select a member, pick a date, fill in what you tracked.</p>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <div class="form-header">
+      <h2>New entry</h2>
+      <span id="form-who">Select a member to begin</span>
+    </div>
+    <div class="form-body">
+      <div class="row2">
+        <div class="field">
+          <label for="sel-member">Member</label>
+          <select id="sel-member" onchange="syncMemberSelect(this.value)">
+            <option value="">Choose member...</option>
+            <option>Sarada</option><option>Suri</option><option>Bulli</option><option>Ammads</option><option>Anil</option><option>Ammaji</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sel-date">Date</label>
+          <input type="date" id="sel-date" />
+        </div>
+      </div>
+
+      <div class="metrics-heading">Daily metrics</div>
+      <div class="metrics-grid">
+
+        <div class="tile t-weight">
+          <div class="tile-top">
+            <div class="tile-icon" style="background:#E8F2EE;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#2E6E6E" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l4 12H2L6 3z"/><circle cx="12" cy="17" r="2"/></svg>
+            </div>
+            <span class="tile-label">Weight</span>
+          </div>
+          <input type="number" id="m-weight" placeholder="0" min="0" step="0.1" />
+          <div class="tile-unit">kg</div>
+        </div>
+
+        <div class="tile t-steps">
+          <div class="tile-top">
+            <div class="tile-icon" style="background:#E6EFF5;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#4A8FA8" stroke-width="2" stroke-linecap="round"><path d="M13 4L3 14l4 4 10-10-4-4z"/><path d="M14 15l3 3"/></svg>
+            </div>
+            <span class="tile-label">Steps</span>
+          </div>
+          <input type="number" id="m-steps" placeholder="0" min="0" />
+          <div class="tile-unit">count</div>
+        </div>
+
+        <div class="tile t-cal">
+          <div class="tile-top">
+            <div class="tile-icon" style="background:#F8EDEA;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C5603A" stroke-width="2" stroke-linecap="round"><path d="M12 2c0 6-6 8-6 14a6 6 0 0 0 12 0c0-6-6-8-6-14z"/></svg>
+            </div>
+            <span class="tile-label">Calories in</span>
+          </div>
+          <input type="number" id="m-cal" placeholder="0" min="0" />
+          <div class="tile-unit">kcal</div>
+        </div>
+
+        <div class="tile t-burned">
+          <div class="tile-top">
+            <div class="tile-icon" style="background:#F5EFE2;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C5913A" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <span class="tile-label">Calories burned</span>
+          </div>
+          <input type="number" id="m-burned" placeholder="0" min="0" />
+          <div class="tile-unit">kcal</div>
+        </div>
+
+      </div>
+
+      <div class="field" style="margin-bottom:1.25rem">
+        <label for="m-notes">Notes <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <textarea id="m-notes" placeholder="How was the workout? Anything to note for today..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-log" onclick="logEntry()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Log entry
+        </button>
+        <button class="btn-reset" onclick="clearForm()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPHS -->
+  <div class="graphs-row">
+
+    <!-- WEIGHT CHART -->
+    <div class="graph-card">
+      <div class="graph-header">
+        <div>
+          <div class="graph-title">Weight</div>
+          <div class="graph-sub">kg over time</div>
+        </div>
+        <div class="graph-badge" style="background:#E8F2EE;color:#2E6E6E;">kg</div>
+      </div>
+      <div class="graph-filter" id="wf-filters">
+        <button class="gf-btn on" data-m="all" onclick="setGraphFilter('weight','all',this)"><span class="gf-dot" style="background:var(--teal)"></span>All</button>
+        <button class="gf-btn" data-m="Sarada" onclick="setGraphFilter('weight','Sarada',this)"><span class="gf-dot" style="background:#2A6040"></span>Sarada</button>
+        <button class="gf-btn" data-m="Suri"   onclick="setGraphFilter('weight','Suri',this)"><span class="gf-dot" style="background:#3A5FA8"></span>Suri</button>
+        <button class="gf-btn" data-m="Bulli"  onclick="setGraphFilter('weight','Bulli',this)"><span class="gf-dot" style="background:#7A4EA0"></span>Bulli</button>
+        <button class="gf-btn" data-m="Ammads" onclick="setGraphFilter('weight','Ammads',this)"><span class="gf-dot" style="background:#C5603A"></span>Ammads</button>
+        <button class="gf-btn" data-m="Anil"   onclick="setGraphFilter('weight','Anil',this)"><span class="gf-dot" style="background:#2E8C6E"></span>Anil</button>
+        <button class="gf-btn" data-m="Ammaji" onclick="setGraphFilter('weight','Ammaji',this)"><span class="gf-dot" style="background:#C5913A"></span>Ammaji</button>
+      </div>
+      <div class="graph-body">
+        <div class="graph-empty" id="w-empty">Log entries with weight data to see the chart.</div>
+        <canvas id="weight-chart" style="display:none"></canvas>
+      </div>
+    </div>
+
+    <!-- STEPS CHART -->
+    <div class="graph-card">
+      <div class="graph-header">
+        <div>
+          <div class="graph-title">Steps</div>
+          <div class="graph-sub">daily count over time</div>
+        </div>
+        <div class="graph-badge" style="background:#E6EFF5;color:#2A4060;">count</div>
+      </div>
+      <div class="graph-filter" id="sf-filters">
+        <button class="gf-btn on" data-m="all" onclick="setGraphFilter('steps','all',this)"><span class="gf-dot" style="background:var(--teal)"></span>All</button>
+        <button class="gf-btn" data-m="Sarada" onclick="setGraphFilter('steps','Sarada',this)"><span class="gf-dot" style="background:#2A6040"></span>Sarada</button>
+        <button class="gf-btn" data-m="Suri"   onclick="setGraphFilter('steps','Suri',this)"><span class="gf-dot" style="background:#3A5FA8"></span>Suri</button>
+        <button class="gf-btn" data-m="Bulli"  onclick="setGraphFilter('steps','Bulli',this)"><span class="gf-dot" style="background:#7A4EA0"></span>Bulli</button>
+        <button class="gf-btn" data-m="Ammads" onclick="setGraphFilter('steps','Ammads',this)"><span class="gf-dot" style="background:#C5603A"></span>Ammads</button>
+        <button class="gf-btn" data-m="Anil"   onclick="setGraphFilter('steps','Anil',this)"><span class="gf-dot" style="background:#2E8C6E"></span>Anil</button>
+        <button class="gf-btn" data-m="Ammaji" onclick="setGraphFilter('steps','Ammaji',this)"><span class="gf-dot" style="background:#C5913A"></span>Ammaji</button>
+      </div>
+      <div class="graph-body">
+        <div class="graph-empty" id="s-empty">Log entries with steps data to see the chart.</div>
+        <canvas id="steps-chart" style="display:none"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOG -->
+  <div class="section-sep"></div>
+  <div class="log-section-head">
+    <h2>All entries</h2>
+    <span class="log-count" id="log-count">0 entries</span>
+  </div>
+
+  <div class="pills">
+    <button class="pill on" onclick="setFilter('all',this)"><span class="dot" style="background:var(--teal)"></span>All</button>
+    <button class="pill" onclick="setFilter('Sarada',this)"><span class="dot" style="background:#2A6040"></span>Sarada</button>
+    <button class="pill" onclick="setFilter('Suri',this)"><span class="dot" style="background:#3A5FA8"></span>Suri</button>
+    <button class="pill" onclick="setFilter('Bulli',this)"><span class="dot" style="background:#7A4EA0"></span>Bulli</button>
+    <button class="pill" onclick="setFilter('Ammads',this)"><span class="dot" style="background:#C5603A"></span>Ammads</button>
+    <button class="pill" onclick="setFilter('Anil',this)"><span class="dot" style="background:#2E8C6E"></span>Anil</button>
+    <button class="pill" onclick="setFilter('Ammaji',this)"><span class="dot" style="background:#C5913A"></span>Ammaji</button>
+  </div>
+
+  <div id="log-list"></div>
+</main>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg"></span>
+</div>
+
+<script type="module">
+// ── SUPABASE ──────────────────────────────────────────────────────────────
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://xganwrzooitkztseosdh.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnYW53cnpvb2l0a3p0c2Vvc2RoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyOTQ2MTcsImV4cCI6MjA5NTg3MDYxN30.yO97Vj6raLlHxsXWzvGM1PO1E-7F2aiIJIUf-M4ppiM';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── CONFIG ────────────────────────────────────────────────────────────────
+const MEMBERS = ['Sarada','Suri','Bulli','Ammads','Anil','Ammaji'];
+const MS = {
+  Sarada: { bg:'#E8F0EB', tx:'#2A6040', line:'#2A6040' },
+  Suri:   { bg:'#E8EDF5', tx:'#2A4060', line:'#3A5FA8' },
+  Bulli:  { bg:'#F0EBF5', tx:'#50286A', line:'#7A4EA0' },
+  Ammads: { bg:'#F5ECE8', tx:'#6A3020', line:'#C5603A' },
+  Anil:   { bg:'#E6F2EE', tx:'#1A5A4A', line:'#2E8C6E' },
+  Ammaji: { bg:'#FDF5E0', tx:'#7A5010', line:'#C5913A' }
+};
+
+let entries = [];
+let activeFilter = 'all';
+let weightFilter = 'all';
+let stepsFilter  = 'all';
+let weightChart  = null;
+let stepsChart   = null;
+
+// ── LOADING STATE ─────────────────────────────────────────────────────────
+function setLoading(on) {
+  document.getElementById('log-list').innerHTML = on
+    ? `<div class="empty"><p style="color:var(--subtle)">Loading entries…</p></div>`
+    : '';
+}
+
+// ── SUPABASE CRUD ─────────────────────────────────────────────────────────
+async function loadEntries() {
+  setLoading(true);
+  const { data, error } = await sb
+    .from('fitness_logs')
+    .select('*')
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error) { toast('Failed to load entries'); console.error(error); setLoading(false); return; }
+
+  // normalise DB rows → internal shape (DB uses 'calories', local uses 'cal')
+  entries = (data || []).map(r => ({
+    id:     r.id,
+    member: r.member,
+    date:   r.date,
+    weight: r.weight  ? String(r.weight)   : '',
+    steps:  r.steps   ? String(r.steps)    : '',
+    cal:    r.calories? String(r.calories) : '',
+    burned: r.burned  ? String(r.burned)   : '',
+    notes:  r.notes   || ''
+  }));
+
+  render(); updateStats(); updateCharts();
+}
+
+async function saveEntry(entry) {
+  const { data, error } = await sb
+    .from('fitness_logs')
+    .insert({
+      member:   entry.member,
+      date:     entry.date,
+      weight:   entry.weight   ? parseFloat(entry.weight)  : null,
+      steps:    entry.steps    ? parseInt(entry.steps)     : null,
+      calories: entry.cal      ? parseInt(entry.cal)       : null,
+      burned:   entry.burned   ? parseInt(entry.burned)    : null,
+      notes:    entry.notes    || null
+    })
+    .select()
+    .single();
+
+  if (error) { toast('Save failed — check console'); console.error(error); return null; }
+  return data;
+}
+
+async function removeEntry(id) {
+  const { error } = await sb
+    .from('fitness_logs')
+    .delete()
+    .eq('id', id);
+
+  if (error) { toast('Delete failed — check console'); console.error(error); return false; }
+  return true;
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────────────────
+document.getElementById('sel-date').value = new Date().toISOString().split('T')[0];
+
+window.selectMember = function(name, btn) {
+  document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sel-member').value = name;
+  document.getElementById('form-who').textContent = 'Logging for ' + name;
+};
+
+window.syncMemberSelect = function(name) {
+  document.querySelectorAll('.m-btn').forEach(b => b.classList.toggle('active', b.dataset.member === name));
+  document.getElementById('form-who').textContent = name ? 'Logging for ' + name : 'Select a member to begin';
+};
+
+function toast(msg, ok = true) {
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.style.background = ok ? 'var(--teal)' : '#8B2020';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ── LOG ENTRY ─────────────────────────────────────────────────────────────
+window.logEntry = async function() {
+  const member = document.getElementById('sel-member').value;
+  const date   = document.getElementById('sel-date').value;
+  if (!member) { toast('Choose a member first', false); return; }
+  if (!date)   { toast('Pick a date', false); return; }
+
+  const btn = document.querySelector('.btn-log');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+
+  const draft = {
+    member, date,
+    weight: document.getElementById('m-weight').value,
+    steps:  document.getElementById('m-steps').value,
+    cal:    document.getElementById('m-cal').value,
+    burned: document.getElementById('m-burned').value,
+    notes:  document.getElementById('m-notes').value.trim()
+  };
+
+  const saved = await saveEntry(draft);
+
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Log entry`;
+  btn.disabled = false;
+
+  if (!saved) return;
+
+  entries.unshift({ ...draft, id: saved.id });
+  render(); updateStats(); updateCharts();
+  toast('Logged for ' + member + '!');
+  ['m-weight','m-steps','m-cal','m-burned','m-notes'].forEach(id => document.getElementById(id).value = '');
+};
+
+window.clearForm = function() {
+  document.getElementById('sel-member').value = '';
+  document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('form-who').textContent = 'Select a member to begin';
+  document.getElementById('sel-date').value = new Date().toISOString().split('T')[0];
+  ['m-weight','m-steps','m-cal','m-burned','m-notes'].forEach(id => document.getElementById(id).value = '');
+};
+
+window.deleteEntry = async function(id) {
+  const ok = await removeEntry(id);
+  if (!ok) return;
+  entries = entries.filter(e => e.id !== id);
+  render(); updateStats(); updateCharts();
+  toast('Entry removed');
+};
+
+window.setFilter = function(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+};
+
+window.setGraphFilter = function(type, member, btn) {
+  const prefix = type === 'weight' ? 'wf' : 'sf';
+  document.querySelectorAll(`#${prefix}-filters .gf-btn`).forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  if (type === 'weight') weightFilter = member;
+  else stepsFilter = member;
+  updateCharts();
+};
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function fmtDate(d) {
+  const [y,m,day] = d.split('-');
+  return new Date(y,m-1,day).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+function fmtShort(d) {
+  const [y,m,day] = d.split('-');
+  return new Date(y,m-1,day).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+}
+function chipSVG(type) {
+  const icons = {
+    weight:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l4 12H2L6 3z"/><circle cx="12" cy="17" r="2"/></svg>`,
+    steps: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 4L3 14l4 4 10-10-4-4z"/></svg>`,
+    cal:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2c0 6-6 8-6 14a6 6 0 0 0 12 0c0-6-6-8-6-14z"/></svg>`,
+    burned:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+  };
+  return icons[type] || '';
+}
+
+function render() {
+  const shown = activeFilter === 'all' ? entries : entries.filter(e => e.member === activeFilter);
+  document.getElementById('log-count').textContent = entries.length + ' entr' + (entries.length===1?'y':'ies');
+  if (!shown.length) {
+    document.getElementById('log-list').innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>No entries yet. Log your first one above.</p></div>`;
+    return;
+  }
+  document.getElementById('log-list').innerHTML = shown.map(e => {
+    const s = MS[e.member] || { bg:'#EEE', tx:'#333' };
+    const chips = [];
+    if (e.weight) chips.push(`<span class="chip">${chipSVG('weight')} ${parseFloat(e.weight).toFixed(1)} kg</span>`);
+    if (e.steps)  chips.push(`<span class="chip">${chipSVG('steps')} ${parseInt(e.steps).toLocaleString()} steps</span>`);
+    if (e.cal)    chips.push(`<span class="chip">${chipSVG('cal')} ${parseInt(e.cal)} kcal</span>`);
+    if (e.burned) chips.push(`<span class="chip">${chipSVG('burned')} ${parseInt(e.burned)} burned</span>`);
+    return `<div class="entry">
+      <div class="entry-av" style="background:${s.bg};color:${s.tx}">${e.member.slice(0,2)}</div>
+      <div>
+        <div class="entry-name">${e.member}</div>
+        <div class="entry-date">${fmtDate(e.date)}</div>
+        ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
+        ${e.notes ? `<div class="entry-note">"${e.notes}"</div>` : ''}
+      </div>
+      <button class="del-btn" onclick="deleteEntry('${e.id}')" title="Remove">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayE = entries.filter(e => e.date === today);
+  document.getElementById('stat-logged').textContent = new Set(todayE.map(e=>e.member)).size;
+  document.getElementById('stat-total').textContent = entries.length;
+  const sv = todayE.map(e=>parseInt(e.steps)).filter(Boolean);
+  const cv = todayE.map(e=>parseInt(e.cal)).filter(Boolean);
+  document.getElementById('stat-steps').textContent = sv.length ? Math.round(sv.reduce((a,b)=>a+b,0)/sv.length).toLocaleString() : '—';
+  document.getElementById('stat-cal').textContent   = cv.length ? Math.round(cv.reduce((a,b)=>a+b,0)/cv.length) : '—';
+  MEMBERS.forEach(name => {
+    const n = entries.filter(e=>e.member===name).length;
+    document.getElementById('mc-'+name).textContent = n;
+    document.getElementById('st-'+name).textContent = n + ' entr'+(n===1?'y':'ies');
+  });
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────────────
+const CHART_DEFAULTS = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: {
+    backgroundColor: '#1A4A4A', titleColor: '#fff', bodyColor: 'rgba(255,255,255,0.75)',
+    padding: 10, cornerRadius: 8,
+    titleFont: { family: "'Fraunces', serif", size: 13 },
+    bodyFont:  { family: "'DM Sans', sans-serif", size: 12 }
+  }},
+  scales: {
+    x: { grid: { display: false }, ticks: { font: { family: "'DM Sans', sans-serif", size: 11 }, color: '#9B9285', maxRotation: 0 }, border: { display: false } },
+    y: { grid: { color: 'rgba(26,26,24,0.06)' }, ticks: { font: { family: "'DM Sans', sans-serif", size: 11 }, color: '#9B9285' }, border: { display: false } }
+  }
+};
+
+function buildDatasets(metric, filterMember) {
+  const sorted = [...entries].filter(e => e[metric]).sort((a,b) => a.date.localeCompare(b.date));
+  if (!sorted.length) return { labels: [], datasets: [] };
+  const allDates = [...new Set(sorted.map(e=>e.date))];
+  const labels = allDates.map(fmtShort);
+  if (filterMember !== 'all') {
+    const m = filterMember;
+    const data = allDates.map(d => {
+      const e = sorted.find(e => e.date===d && e.member===m);
+      return e ? parseFloat(e[metric]) : null;
+    });
+    const s = MS[m];
+    return { labels, datasets: [{ label:m, data, borderColor:s.line, backgroundColor:s.line+'22', borderWidth:2, pointRadius:4, pointBackgroundColor:s.line, pointHoverRadius:6, tension:0.35, fill:true, spanGaps:true }]};
+  }
+  const datasets = MEMBERS.map(m => {
+    const data = allDates.map(d => { const e = sorted.find(e=>e.date===d&&e.member===m); return e ? parseFloat(e[metric]) : null; });
+    const s = MS[m];
+    return { label:m, data, borderColor:s.line, backgroundColor:'transparent', borderWidth:1.5, pointRadius:3, pointBackgroundColor:s.line, pointHoverRadius:5, tension:0.35, spanGaps:true, hidden:data.every(d=>d===null) };
+  });
+  return { labels, datasets };
+}
+
+function updateCharts() {
+  // Weight
+  const wd = buildDatasets('weight', weightFilter);
+  const wEmpty = document.getElementById('w-empty');
+  const wCanvas = document.getElementById('weight-chart');
+  if (!wd.labels.length) {
+    wEmpty.style.display='flex'; wCanvas.style.display='none';
+    if (weightChart) { weightChart.destroy(); weightChart=null; }
+  } else {
+    wEmpty.style.display='none'; wCanvas.style.display='block';
+    const cfg = { type:'line', data:wd, options:{ ...CHART_DEFAULTS, plugins:{...CHART_DEFAULTS.plugins, tooltip:{...CHART_DEFAULTS.plugins.tooltip, callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} kg`}}}, scales:{...CHART_DEFAULTS.scales, y:{...CHART_DEFAULTS.scales.y, ticks:{...CHART_DEFAULTS.scales.y.ticks, callback:v=>v+' kg'}}}}};
+    if (weightChart) { weightChart.data=wd; weightChart.update('active'); } else weightChart=new Chart(wCanvas,cfg);
+  }
+  // Steps
+  const sd = buildDatasets('steps', stepsFilter);
+  const sEmpty = document.getElementById('s-empty');
+  const sCanvas = document.getElementById('steps-chart');
+  if (!sd.labels.length) {
+    sEmpty.style.display='flex'; sCanvas.style.display='none';
+    if (stepsChart) { stepsChart.destroy(); stepsChart=null; }
+  } else {
+    sEmpty.style.display='none'; sCanvas.style.display='block';
+    const barData = { labels:sd.labels, datasets:sd.datasets.map(ds=>({...ds, backgroundColor:ds.borderColor+'55', borderRadius:4, borderSkipped:false, hoverBackgroundColor:ds.borderColor+'99'})) };
+    const cfg = { type:'bar', data:barData, options:{...CHART_DEFAULTS, plugins:{...CHART_DEFAULTS.plugins, tooltip:{...CHART_DEFAULTS.plugins.tooltip, callbacks:{label:ctx=>` ${ctx.dataset.label}: ${Math.round(ctx.parsed.y).toLocaleString()} steps`}}}, scales:{...CHART_DEFAULTS.scales, x:{...CHART_DEFAULTS.scales.x, stacked:false}, y:{...CHART_DEFAULTS.scales.y, ticks:{...CHART_DEFAULTS.scales.y.ticks, callback:v=>v>=1000?(v/1000).toFixed(1)+'k':v}}}}};
+    if (stepsChart) { stepsChart.data=cfg.data; stepsChart.update('active'); } else stepsChart=new Chart(sCanvas,cfg);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+document.getElementById('sel-member').value = 'Sarada';
+window.syncMemberSelect('Sarada');
+loadEntries();
+</script>
+</body>
+</html>
