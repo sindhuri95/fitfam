@@ -48,22 +48,40 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 .brand-sub { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; text-transform: uppercase; }
 
 .members-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
-.member-list { display: flex; flex-direction: column; gap: 4px; }
-.m-btn {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  border-radius: var(--r); border: none; background: transparent;
-  cursor: pointer; text-align: left; width: 100%;
-  transition: background 0.15s; color: rgba(255,255,255,0.65);
-  font-family: 'DM Sans', sans-serif; font-size: 14px;
+
+/* Member dropdown */
+.member-dropdown-wrap { position: relative; }
+.member-dropdown-wrap select {
+  width: 100%; padding: 10px 36px 10px 14px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--r); color: #fff;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  outline: none; transition: background 0.15s, border-color 0.15s;
 }
-.m-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
-.m-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
-.m-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.member-dropdown-wrap select:focus { background: rgba(255,255,255,0.15); border-color: var(--accent); }
+.member-dropdown-wrap select option { background: #42566F; color: #fff; }
+.member-dropdown-wrap::after {
+  content: '';
+  position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid rgba(255,255,255,0.5);
+  pointer-events: none;
+}
+
+/* Selected member card */
+.m-selected-card {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.08); border-radius: var(--r);
+  padding: 10px 12px; margin-top: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.m-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
 .m-info { flex: 1; }
-.m-name { font-size: 13px; font-weight: 500; }
-.m-sub { font-size: 11px; opacity: 0.5; margin-top: 1px; }
-.m-count { font-size: 11px; background: rgba(255,255,255,0.1); border-radius: 99px; padding: 2px 8px; color: rgba(255,255,255,0.5); }
-.m-btn.active .m-count { background: rgba(255,255,255,0.18); color: #fff; }
+.m-name { font-size: 13px; font-weight: 500; color: #fff; }
+.m-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+.m-count { font-size: 11px; background: var(--accent); border-radius: 99px; padding: 2px 8px; color: var(--teal); font-weight: 600; }
 
 .sidebar-stats { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.25rem; }
 .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -264,37 +282,24 @@ textarea::placeholder { color: var(--subtle); }
 
   <div>
     <div class="members-label">Members</div>
-    <div class="member-list">
-      <button class="m-btn active" data-member="Sarada" onclick="selectMember('Sarada',this)">
-        <div class="m-dot" style="background:#E8F0EB;color:#2A6040;">Sa</div>
-        <div class="m-info"><div class="m-name">Sarada</div><div class="m-sub" id="st-Sarada">0 entries</div></div>
-        <span class="m-count" id="mc-Sarada">0</span>
-      </button>
-      <button class="m-btn" data-member="Suri" onclick="selectMember('Suri',this)">
-        <div class="m-dot" style="background:#E8EDF5;color:#2A4060;">Su</div>
-        <div class="m-info"><div class="m-name">Suri</div><div class="m-sub" id="st-Suri">0 entries</div></div>
-        <span class="m-count" id="mc-Suri">0</span>
-      </button>
-      <button class="m-btn" data-member="Bulli" onclick="selectMember('Bulli',this)">
-        <div class="m-dot" style="background:#F0EBF5;color:#50286A;">Bu</div>
-        <div class="m-info"><div class="m-name">Bulli</div><div class="m-sub" id="st-Bulli">0 entries</div></div>
-        <span class="m-count" id="mc-Bulli">0</span>
-      </button>
-      <button class="m-btn" data-member="Ammads" onclick="selectMember('Ammads',this)">
-        <div class="m-dot" style="background:#F5ECE8;color:#6A3020;">Ad</div>
-        <div class="m-info"><div class="m-name">Ammads</div><div class="m-sub" id="st-Ammads">0 entries</div></div>
-        <span class="m-count" id="mc-Ammads">0</span>
-      </button>
-      <button class="m-btn" data-member="Anil" onclick="selectMember('Anil',this)">
-        <div class="m-dot" style="background:#E6F2EE;color:#1A5A4A;">An</div>
-        <div class="m-info"><div class="m-name">Anil</div><div class="m-sub" id="st-Anil">0 entries</div></div>
-        <span class="m-count" id="mc-Anil">0</span>
-      </button>
-      <button class="m-btn" data-member="Ammaji" onclick="selectMember('Ammaji',this)">
-        <div class="m-dot" style="background:#FDF5E0;color:#7A5010;">Aj</div>
-        <div class="m-info"><div class="m-name">Ammaji</div><div class="m-sub" id="st-Ammaji">0 entries</div></div>
-        <span class="m-count" id="mc-Ammaji">0</span>
-      </button>
+    <div class="member-dropdown-wrap">
+      <select id="sidebar-member-select" onchange="selectMemberFromDropdown(this.value)">
+        <option value="">Choose member…</option>
+        <option value="Sarada">Sarada</option>
+        <option value="Suri">Suri</option>
+        <option value="Bulli">Bulli</option>
+        <option value="Ammads">Ammads</option>
+        <option value="Anil">Anil</option>
+        <option value="Ammaji">Ammaji</option>
+      </select>
+    </div>
+    <div id="m-selected-card" class="m-selected-card" style="display:none">
+      <div class="m-dot" id="m-card-dot"></div>
+      <div class="m-info">
+        <div class="m-name" id="m-card-name"></div>
+        <div class="m-sub" id="m-card-sub">0 entries</div>
+      </div>
+      <span class="m-count" id="m-card-count">0</span>
     </div>
   </div>
 
@@ -571,16 +576,46 @@ async function removeEntry(id) {
 // ── UI HELPERS ────────────────────────────────────────────────────────────
 document.getElementById('sel-date').value = new Date().toISOString().split('T')[0];
 
-window.selectMember = function(name, btn) {
-  document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+const MS_META = {
+  Sarada: { bg:'#E8F0EB', tx:'#2A6040', init:'Sa' },
+  Suri:   { bg:'#E8EDF5', tx:'#2A4060', init:'Su' },
+  Bulli:  { bg:'#F0EBF5', tx:'#50286A', init:'Bu' },
+  Ammads: { bg:'#F5ECE8', tx:'#6A3020', init:'Ad' },
+  Anil:   { bg:'#E6F2EE', tx:'#1A5A4A', init:'An' },
+  Ammaji: { bg:'#FDF5E0', tx:'#7A5010', init:'Aj' }
+};
+
+function updateSidebarCard(name) {
+  const card = document.getElementById('m-selected-card');
+  if (!name) { card.style.display = 'none'; return; }
+  const m = MS_META[name];
+  const count = entries.filter(e => e.member === name).length;
+  document.getElementById('m-card-dot').textContent = m.init;
+  document.getElementById('m-card-dot').style.background = m.bg;
+  document.getElementById('m-card-dot').style.color = m.tx;
+  document.getElementById('m-card-name').textContent = name;
+  document.getElementById('m-card-sub').textContent = count + ' entr' + (count===1?'y':'ies');
+  document.getElementById('m-card-count').textContent = count;
+  card.style.display = 'flex';
+}
+
+window.selectMemberFromDropdown = function(name) {
+  document.getElementById('sel-member').value = name;
+  document.getElementById('form-who').textContent = name ? 'Logging for ' + name : 'Select a member to begin';
+  updateSidebarCard(name);
+};
+
+window.selectMember = function(name) {
+  document.getElementById('sidebar-member-select').value = name;
   document.getElementById('sel-member').value = name;
   document.getElementById('form-who').textContent = 'Logging for ' + name;
+  updateSidebarCard(name);
 };
 
 window.syncMemberSelect = function(name) {
-  document.querySelectorAll('.m-btn').forEach(b => b.classList.toggle('active', b.dataset.member === name));
+  document.getElementById('sidebar-member-select').value = name || '';
   document.getElementById('form-who').textContent = name ? 'Logging for ' + name : 'Select a member to begin';
+  updateSidebarCard(name);
 };
 
 function toast(msg, ok = true) {
@@ -625,7 +660,8 @@ window.logEntry = async function() {
 
 window.clearForm = function() {
   document.getElementById('sel-member').value = '';
-  document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sidebar-member-select').value = '';
+  document.getElementById('m-selected-card').style.display = 'none';
   document.getElementById('form-who').textContent = 'Select a member to begin';
   document.getElementById('sel-date').value = new Date().toISOString().split('T')[0];
   ['m-weight','m-steps','m-cal','m-burned','m-notes'].forEach(id => document.getElementById(id).value = '');
@@ -712,11 +748,8 @@ function updateStats() {
   const cv = todayE.map(e=>parseInt(e.cal)).filter(Boolean);
   document.getElementById('stat-steps').textContent = sv.length ? Math.round(sv.reduce((a,b)=>a+b,0)/sv.length).toLocaleString() : '—';
   document.getElementById('stat-cal').textContent   = cv.length ? Math.round(cv.reduce((a,b)=>a+b,0)/cv.length) : '—';
-  MEMBERS.forEach(name => {
-    const n = entries.filter(e=>e.member===name).length;
-    document.getElementById('mc-'+name).textContent = n;
-    document.getElementById('st-'+name).textContent = n + ' entr'+(n===1?'y':'ies');
-  });
+  const activeMember = document.getElementById('sidebar-member-select').value;
+  if (activeMember) updateSidebarCard(activeMember);
 }
 
 // ── CHARTS ────────────────────────────────────────────────────────────────
@@ -786,6 +819,7 @@ function updateCharts() {
 
 // ── INIT ──────────────────────────────────────────────────────────────────
 document.getElementById('sel-member').value = 'Sarada';
+document.getElementById('sidebar-member-select').value = 'Sarada';
 window.syncMemberSelect('Sarada');
 loadEntries();
 </script>
